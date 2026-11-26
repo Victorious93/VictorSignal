@@ -13,6 +13,8 @@ Version 0.1.0 is a source-first prototype. It observes and diagnoses connections
 - User-started foreground monitoring with a visible notification, stop action, network-change alerts and opt-in HTTPS HEAD keep-alive; all probes follow the active network (including VPN). No competing VPN.
 - Three interval profiles; bounded retries and recovery alerts. This version retries requests, not modem reconnection.
 - Manual HTTPS response timing, DNS lookup and TCP port 443 reachability. HTTPS response time is not ICMP ping; link capacity is not a speed test.
+- Passive comparison of Android-visible network candidates; no switching or VPN bypass.
+- Recent history chart and sample validation ratio, HTTPS success ratio, median and P95 response timings (not uptime or packet loss).
 - SQLite history (10,000 latest records), CSV export and deletion; Quick Settings launcher.
 - Android CI workflow and dependency-free recovery policy tests.
 
@@ -39,7 +41,7 @@ GitHub Actions runs these commands and uploads a debug APK on success. No signin
 
 ## Verification and limits
 
-The recovery state machine was tested with 11 Java assertions. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
+The CI includes 11 recovery policy assertions and six quality statistics assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
 
 ## Attribution
 
