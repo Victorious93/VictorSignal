@@ -20,7 +20,15 @@ final class NetworkInspector {
         ArrayList<String> types=new ArrayList<>(); if(n.hasTransport(NetworkCapabilities.TRANSPORT_VPN))types.add("VPN"); if(n.hasTransport(NetworkCapabilities.TRANSPORT_WIFI))types.add("Wi-Fi"); if(n.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR))types.add("Cellular"); if(n.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))types.add("Ethernet");s.transport=types.isEmpty()?"Other":String.join(" + ",types);
         s.validated=n.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);s.captive=n.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL);s.metered=cm.isActiveNetworkMetered();
         LinkProperties lp=cm.getLinkProperties(s.network);s.detail="Internet validation: "+(s.validated?"Passed":"Not validated")+"\nMetered: "+s.metered+"\nCaptive portal: "+s.captive+"\nEstimated link capacity: ↓ "+n.getLinkDownstreamBandwidthKbps()+" kbps / ↑ "+n.getLinkUpstreamBandwidthKbps()+" kbps";
-        if(lp!=null)s.detail+="\nInterface: "+lp.getInterfaceName()+"\nDNS: "+lp.getDnsServers()+"\nMTU: "+lp.getMtu()+"\nRoutes: "+lp.getRoutes();return s;}
+        if (lp != null) {
+            s.detail += "\nInterface: " + lp.getInterfaceName() + "\nDNS: " + lp.getDnsServers();
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                s.detail += "\nMTU: " + lp.getMtu();
+            }
+            s.detail += "\nRoutes: " + lp.getRoutes();
+        }
+        return s;
+    }
     String compareNetworks(){
         Network active=cm.getActiveNetwork();
         ArrayList<String> rows=new ArrayList<>();
