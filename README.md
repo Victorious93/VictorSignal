@@ -2,10 +2,11 @@
 
 **Victorious Framework · Network intelligence for Android**
 
-Version 0.1.0 is a source-first prototype. It observes and diagnoses connections, and can retry opt-in HTTPS checks. It does not amplify radio signals or forcibly reset the modem.
+Version 0.2.0 is a source-first development candidate. It observes and diagnoses connections, and can retry opt-in HTTPS checks. It does not amplify radio signals or forcibly reset the cellular modem.
 
 ## Implemented in source
 
+- Optional manual root/Shizuku Wi-Fi scan and root-only subsystem restart where the OS advertises the command. See [privileged recovery](docs/PRIVILEGED-RECOVERY.md) for guardrails and device-test limits.
 - Dark six-screen UI: Home, Cellular, Wi-Fi, Tools, History, Settings.
 - Default network transport, Android validation, captive-portal and metered status, DNS, routes, MTU, estimated link capacity and device-wide traffic rates.
 - Active SIM inventory and available LTE/NR signal metrics on supported devices (signal readings require API 28+, detailed LTE/NR readings API 29+).
@@ -41,7 +42,7 @@ GitHub Actions runs these commands and uploads a debug APK on success. No signin
 
 ## Verification and limits
 
-The CI includes 11 recovery policy assertions and six quality statistics assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
+The CI includes 11 recovery policy assertions, six quality statistics assertions and eight manual-recovery guard assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
 
 ## Attribution
 
