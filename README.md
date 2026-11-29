@@ -2,13 +2,14 @@
 
 **Victorious Framework · Network intelligence for Android**
 
-Version 0.3.0 is a source-first development candidate. It observes and diagnoses connections, and can retry opt-in HTTPS checks. It does not amplify radio signals or forcibly reset the cellular modem.
+Version 0.4.0 is a source-first development candidate. It observes and diagnoses connections, and can retry opt-in HTTPS checks. It does not amplify radio signals or forcibly reset the cellular modem.
 
 ## Implemented in source
 
 - Optional manual root/Shizuku Wi-Fi scan and root-only subsystem restart where the OS advertises the command. See [privileged recovery](docs/PRIVILEGED-RECOVERY.md) for guardrails and device-test limits.
 - Dark six-screen UI: Home, Cellular, Wi-Fi, Tools, History, Settings.
 - Default network transport, Android validation, captive-portal and metered status, DNS, routes, MTU, estimated link capacity and device-wide traffic rates.
+- Optional local per-subscription signal history, separate LTE/NR RSRP graphs, and weak/unstable signal alerts. See [cellular history](docs/CELLULAR-HISTORY.md).
 - Active SIM inventory and available LTE/NR signal metrics on supported devices (signal readings require API 28+, detailed LTE/NR readings API 29+).
 - On-demand Wi-Fi scanning with cached-results age and scan throttling feedback.
 - User-started foreground monitoring with a visible notification, stop action, network-change alerts and opt-in HTTPS HEAD keep-alive; all probes follow the active network (including VPN). No competing VPN.
@@ -43,7 +44,7 @@ GitHub Actions runs these commands and uploads a debug APK on success. No signin
 
 ## Verification and limits
 
-The CI includes 11 recovery policy assertions, six quality statistics assertions eight manual-recovery guard assertions and 15 performance assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
+The CI includes 11 recovery policy assertions, six quality statistics assertions eight manual-recovery guard assertions 15 performance assertions and 24 signal policy assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
 
 ## Attribution
 
