@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class Store extends SQLiteOpenHelper {
+    private static final Object SIGNAL_LOCK = new Object();
+    private final Context context;
     static final String DEFAULT_ENDPOINT = "https://connectivitycheck.gstatic.com/generate_204";
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }
-    Store(Context c) { super(c, "network-history.db", null, 2); }
+    Store(Context c) { super(c, "network-history.db", null, 2); context=c.getApplicationContext(); }
     @Override public void onCreate(SQLiteDatabase db) { db.execSQL("CREATE TABLE events (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, transport TEXT NOT NULL, validated INTEGER NOT NULL, probe TEXT NOT NULL, ms INTEGER NOT NULL, event TEXT NOT NULL)"); createSignals(db); }
     @Override public void onUpgrade(SQLiteDatabase db,int oldV,int newV) { if(oldV==1&&newV==2){createSignals(db);return;}throw new IllegalStateException("No migration defined"); }
     void add(String transport, boolean validated, String probe, long ms, String event) {
@@ -26,7 +28,8 @@ final class Store extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX signals_series ON signals(slot,subscription,id)");
     }
     void addSignals(List<CellularSampler.Sample> samples){
-        if(samples.isEmpty())return;
+        synchronized(SIGNAL_LOCK){
+        if(samples.isEmpty()||!prefs(context).getBoolean("signal_history",false))return;
         SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
         try{
             long ts=System.currentTimeMillis();
@@ -35,12 +38,13 @@ final class Store extends SQLiteOpenHelper {
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
     }
+    }
     List<long[]> signalRows(int limit){
         List<long[]> out=new ArrayList<>();
         try(Cursor c=getReadableDatabase().rawQuery("SELECT ts,slot,subscription,level,radio,lte,nr FROM signals ORDER BY id DESC LIMIT ?",new String[]{Integer.toString(limit)})){
             while(c.moveToNext()){long[] row=new long[7];for(int i=0;i<7;i++)row[i]=c.getLong(i);out.add(row);}
         }return out;
     }
-    void clearSignals(){getWritableDatabase().delete("signals",null,null);}
+    void clearSignals(){synchronized(SIGNAL_LOCK){prefs(context).edit().putBoolean("signal_history",false).putBoolean("signal_alerts",false).apply();getWritableDatabase().delete("signals",null,null);}}
     void clear() { getWritableDatabase().delete("events",null,null); }
 }

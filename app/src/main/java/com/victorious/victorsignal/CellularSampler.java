@@ -23,7 +23,7 @@ final class CellularSampler {
     }
     List<Sample> read(){
         List<Sample> samples=new ArrayList<>();
-        if(!available())return samples;
+        if(Build.VERSION.SDK_INT<28||context.checkSelfPermission(Manifest.permission.READ_PHONE_STATE)!=PackageManager.PERMISSION_GRANTED)return samples;
         try {
             SubscriptionManager sm=context.getSystemService(SubscriptionManager.class);
             TelephonyManager tm=context.getSystemService(TelephonyManager.class);
@@ -55,10 +55,10 @@ final class CellularSampler {
                             }
                         }
                     }
-                }catch(RuntimeException ignored){/* Preserve missing readings rather than fabricate a measurement. */}
+                }catch(SecurityException ignored){/* Permission may have been revoked. */}catch(RuntimeException ignored){/* Preserve missing readings rather than fabricate a measurement. */}
                 samples.add(new Sample(slot,id,level,radio,lte,nr));
             }
-        }catch(RuntimeException ignored){/* Permission may be revoked or telephony unavailable. */}
+        }catch(SecurityException ignored){/* Permission may have been revoked. */}catch(RuntimeException ignored){/* Permission may be revoked or telephony unavailable. */}
         return samples;
     }
     static boolean valid(int dbm){return dbm>=-160&&dbm<=-30;}
