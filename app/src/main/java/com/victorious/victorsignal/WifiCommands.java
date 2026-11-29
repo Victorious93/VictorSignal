@@ -27,6 +27,12 @@ final class WifiCommands {
         catch(Exception e){return new Result(-1,e.getClass().getSimpleName());}
         finally{if(proc!=null)proc.destroy();}
     }
+    static String cellDiagnosticCapability(){
+        Result id=run(true,ID);
+        if(!id.ok()||!"0".equals(id.output))return "Root UID not verified.";
+        Result probe=run(true,"if [ -e /dev/diag ]; then if [ -r /dev/diag ]; then echo present-readable; else echo present-unreadable; fi; else echo absent; fi");
+        return "Root UID verified.\nDiagnostic device: "+probe.message()+"\nRead-only existence/permission probe; no capture. Modem and SELinux compatibility remain unverified.";
+    }
     static String capability(boolean su){
         Result id=run(su,ID);if(!id.ok())return "Privilege unavailable: "+id.message();
         Result help=run(su,HELP);boolean scan=help.ok()&&hasCommand(help.output,"start-scan"),recover="0".equals(id.output)&&help.ok()&&hasCommand(help.output,"trigger-recovery");
