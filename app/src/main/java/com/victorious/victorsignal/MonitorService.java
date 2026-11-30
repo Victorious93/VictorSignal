@@ -10,6 +10,7 @@ public final class MonitorService extends Service {
     static volatile boolean running=false;
     static final String STOP="com.victorious.victorsignal.STOP";
     private CellularSampler sampler; private long lastSignalSample=-1;
+    private final java.util.Map<Integer,CellSecurityPolicy> securityPolicies=new java.util.HashMap<>();
     private final java.util.Map<Integer,SignalPolicy> signalPolicies=new java.util.HashMap<>();
     private ScheduledExecutorService executor; private Store store; private NetworkInspector inspector; private final RecoveryPolicy policy=new RecoveryPolicy(); private Network previous; private String previousTransport=""; private boolean first=true; private volatile boolean stopped; private ScheduledFuture<?> task; private ConnectivityManager.NetworkCallback callback;
     @Override public void onCreate(){super.onCreate();store=new Store(this);inspector=new NetworkInspector(this);sampler=new CellularSampler(this);executor=Executors.newSingleThreadScheduledExecutor();NotificationManager nm=getSystemService(NotificationManager.class);nm.createNotificationChannel(new NotificationChannel("monitor","Network monitor",NotificationManager.IMPORTANCE_LOW));nm.createNotificationChannel(new NotificationChannel("alerts","Network alerts",NotificationManager.IMPORTANCE_DEFAULT));}
@@ -21,14 +22,18 @@ public final class MonitorService extends Service {
         NotificationManager nm=getSystemService(NotificationManager.class);nm.notify(1,notification(s.transport+" · "+(s.validated?"Validated":"Not validated")+(keep?" · "+result.result:""),false));if(action==RecoveryPolicy.Action.RETRY)delay=RecoveryPolicy.retrySeconds(delay);if(action==RecoveryPolicy.Action.ALERT)nm.notify(2,notification("Repeated probe failures. Open internet settings to recover.",true));else if(changed&&p.getBoolean("alerts",true))nm.notify(3,notification("Network changed to "+s.transport,true));
     }catch(RuntimeException e){if(!stopped)getSystemService(NotificationManager.class).notify(1,notification("Monitor error: "+e.getClass().getSimpleName(),false));}finally{if(!stopped&&!executor.isShutdown())try{task=executor.schedule(this::cycle,delay,TimeUnit.SECONDS);}catch(RejectedExecutionException ignored){}}}
     private void collectSignals(android.content.SharedPreferences prefs){
-        if(!prefs.getBoolean("signal_history",false)||!sampler.available()){
-            signalPolicies.clear();lastSignalSample=-1;return;
+        boolean history=prefs.getBoolean("signal_history",false), security=prefs.getBoolean("cell_security",false);
+        if(!history)signalPolicies.clear();if(!security)securityPolicies.clear();
+        if((!history&&!security)||!sampler.available()){
+            signalPolicies.clear();securityPolicies.clear();lastSignalSample=-1;return;
         }
         long now=SystemClock.elapsedRealtime();
         if(lastSignalSample>=0&&now-lastSignalSample<15_000)return;
         lastSignalSample=now;
         java.util.List<CellularSampler.Sample> samples=sampler.read();
-        if(stopped||!prefs.getBoolean("signal_history",false)||!sampler.available())return;
+        if(stopped||!sampler.available())return;
+        if(prefs.getBoolean("cell_security",false))observeSecurity(samples,now);
+        if(!prefs.getBoolean("signal_history",false))return;
         store.addSignals(samples);
         java.util.Set<Integer> active=new java.util.HashSet<>();
         StringBuilder alerts=new StringBuilder();
@@ -44,6 +49,22 @@ public final class MonitorService extends Service {
         signalPolicies.keySet().retainAll(active);
         if(!prefs.getBoolean("signal_alerts",false))signalPolicies.clear();
         if(alerts.length()>0&&!stopped)getSystemService(NotificationManager.class).notify(4,notification(alerts.toString(),true));
+    }
+    private void observeSecurity(java.util.List<CellularSampler.Sample> samples,long now){
+        java.util.Set<Integer> active=new java.util.HashSet<>();StringBuilder message=new StringBuilder();
+        for(CellularSampler.Sample s:samples){
+            active.add(s.subscription);
+            CellSecurityPolicy.Event e=securityPolicies.computeIfAbsent(s.subscription,k->new CellSecurityPolicy()).observe(s.radio,now);
+            if(e!=CellSecurityPolicy.Event.NONE){
+                if(message.length()>0)message.append(" · ");
+                message.append("SIM ").append(s.slot+1).append(e==CellSecurityPolicy.Event.DOWNGRADE_2G?": LTE/NR to 2G exposure":": sustained 2G exposure");
+            }
+        }
+        securityPolicies.keySet().retainAll(active);
+        if(message.length()>0&&!stopped&&Store.prefs(this).getBoolean("cell_security",false)){
+            String text=message+". Review 2G settings. This is not evidence of an IMSI catcher.";
+            getSystemService(NotificationManager.class).notify(5,notification(text,true));
+        }
     }
     private Notification notification(String msg,boolean alert){PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,MonitorService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);Notification.Builder b=new Notification.Builder(this,alert?"alerts":"monitor").setSmallIcon(R.drawable.ic_signal).setContentTitle("VictorSignal").setContentText(msg).setStyle(new Notification.BigTextStyle().bigText(msg)).setContentIntent(open).setOngoing(!alert).setOnlyAlertOnce(!alert);if(!alert)b.addAction(new Notification.Action.Builder(null,"Stop",stop).build());return b.build();}
     @Override public void onDestroy(){stopped=true;running=false;if(callback!=null)try{inspector.cm.unregisterNetworkCallback(callback);}catch(RuntimeException ignored){}executor.shutdownNow();stopForeground(STOP_FOREGROUND_REMOVE); // Close only after pending DB work exits; never block main thread.

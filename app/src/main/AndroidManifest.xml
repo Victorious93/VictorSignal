@@ -13,6 +13,7 @@
         <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
         <activity android:name=".PerformanceActivity" android:exported="false"/>
         <activity android:name=".SignalHistoryActivity" android:exported="false"/>
+        <activity android:name=".CellSecurityActivity" android:exported="false"/>
         <activity android:name=".RecoveryActivity" android:exported="false"/>
         <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:multiprocess="false" android:enabled="true" android:exported="true" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"/>
         <service android:name=".MonitorService" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started ongoing network monitoring and configurable HTTPS connectivity checks with visible status and stop action"/></service>

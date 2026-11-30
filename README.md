@@ -10,6 +10,7 @@ Version 0.4.0 is a source-first development candidate. It observes and diagnoses
 - Dark six-screen UI: Home, Cellular, Wi-Fi, Tools, History, Settings.
 - Default network transport, Android validation, captive-portal and metered status, DNS, routes, MTU, estimated link capacity and device-wide traffic rates.
 - Optional local per-subscription signal history, separate LTE/NR RSRP graphs, and weak/unstable signal alerts. See [cellular history](docs/CELLULAR-HISTORY.md).
+- Opt-in 2G exposure/downgrade alerts, passive cell inventory audit, Android protection settings and read-only root diagnostic capability checks. See [cellular security](docs/CELLULAR-SECURITY.md). These are indicators, not verified IMSI-catcher detection.
 - Active SIM inventory and available LTE/NR signal metrics on supported devices (signal readings require API 28+, detailed LTE/NR readings API 29+).
 - On-demand Wi-Fi scanning with cached-results age and scan throttling feedback.
 - User-started foreground monitoring with a visible notification, stop action, network-change alerts and opt-in HTTPS HEAD keep-alive; all probes follow the active network (including VPN). No competing VPN.
