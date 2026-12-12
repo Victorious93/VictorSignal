@@ -48,8 +48,10 @@ Everything else is `exported="false"`.
 
 ## Data
 
-All data stays on the phone in SQLite. Wi-Fi SSIDs and cell identities are shown and may be kept in history; GPS
-positions are not stored. History can be exported as CSV through the share sheet or deleted from the History screen.
+All data stays on the phone in SQLite (`Store`). The `events` table keeps time, transport, validation, probe,
+timing and event text; the `signals` table keeps time, SIM slot, subscription, signal level and LTE/NR readings.
+Neither table stores Wi-Fi SSIDs, cell identities or GPS positions: those are only shown on screen. History can be
+exported as CSV through the share sheet or deleted from the History screen.
 
 ---
 *Victorious Framework*

@@ -24,7 +24,7 @@ switch networks, run a VPN or reset the modem. It has not been tested on a real 
 4. **Active network checks are off by default** and follow the active network, VPN included. Never route around a
    VPN.
 5. **No location storage.** Wi-Fi scans need precise location permission; the app must not save GPS positions.
-   Cell IDs and SSIDs stay on the phone.
+   History stores no SSIDs, cell IDs or positions; keep it that way unless the owner asks.
 6. **Fleet integrations are proposals only** (see the Fleet contracts section of docs/ROADMAP.md). Do not add one
    without the owner asking, and never use guessed package names or undocumented intents.
 7. No releases, tags, F-Droid listing or deploys without the owner's say-so.
