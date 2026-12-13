@@ -42,9 +42,9 @@ decision logic in such dependency-free classes so it can be tested the same way,
 
 ## Known gaps (2026-12-12)
 
-- **Debug signing changes every build.** There is no fixed debug keystore, so each CI APK is signed with that
-  runner's throwaway debug key and will not install over the previous one. Updating means uninstalling, which
-  deletes the local history. Other fleet apps fix this with a project-owned debug key.
+- **Debug signing is fixed as of 2026-12-13.** `app/debug.keystore` (password `android`) signs every debug
+  build, so a new CI APK installs over the last one. APKs built before that change used a throwaway key, so moving
+  from one of those needs one last uninstall. The key is for debug only; release signing is still unset.
 - **No licence file.** The README says to pick one before public distribution.
 - `tests/run.sh` covers the policy classes only. Android code (services, samplers, activities) has no tests.
 
