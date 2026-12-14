@@ -1,10 +1,32 @@
+<div align="center">
+
+<img src="docs/assets/banner.png" alt="VictorSignal — Part of the Victorious Framework fleet" width="1280" />
+
 # VictorSignal
 
-**Victorious Framework · Network intelligence for Android**
+**Network intelligence for Android: it watches and diagnoses your connection.**
 
-Version 0.4.0 is a source-first development candidate. It observes and diagnoses connections, and can retry opt-in HTTPS checks. It does not amplify radio signals or forcibly reset the cellular modem.
+Works on its own; fleet integration (droidcommand-AI) is optional
 
-## Implemented in source
+<p>
+  <img src="https://img.shields.io/badge/Version-0.4.0%20source-00E5FF?style=flat-square&labelColor=0B0F1A" alt="Version: 0.4.0 source" />
+  <img src="https://img.shields.io/badge/Platform-Android%208%2B-00E5FF?style=flat-square&labelColor=0B0F1A" alt="Platform: Android 8+" />
+  <a href="https://victorious-framework.pages.dev"><img src="https://img.shields.io/badge/Fleet-Victorious_Framework-FF2BD6?style=flat-square&labelColor=0B0F1A" alt="Victorious Framework fleet" /></a>
+</p>
+
+</div>
+
+## What it is
+
+VictorSignal watches your phone's network connection and helps you work out what is wrong with it. It reads Wi-Fi and cellular state, runs checks you start, and keeps an optional local history. It does **not** boost radio signals and it does **not** force the cellular modem to reset.
+
+## Status
+
+- [Certain] Version 0.4.0 (`com.victorious.victorsignal`, minSdk 26, targetSdk 35) is a **source-first development candidate**. This is a private repo, there is no release, and no APK is published.
+- [Certain] CI is set up to run the Java policy tests, the Android debug build and lint, and to upload a debug APK. Check the Actions tab for the current result; this README does not claim one.
+- [Certain] Nothing has been tested on a real phone: installing, the foreground service, and real modem readings are all unverified. See [docs/DEVICE-TESTS.md](docs/DEVICE-TESTS.md) for the acceptance tests and [docs/ROADMAP.md](docs/ROADMAP.md) for what is left.
+
+## Features (in the source)
 
 - Optional manual root/Shizuku Wi-Fi scan and root-only subsystem restart where the OS advertises the command. See [privileged recovery](docs/PRIVILEGED-RECOVERY.md) for guardrails and device-test limits.
 - Dark six-screen UI: Home, Cellular, Wi-Fi, Tools, History, Settings.
@@ -21,6 +43,7 @@ Version 0.4.0 is a source-first development candidate. It observes and diagnoses
 - Recent history chart and sample validation ratio, HTTPS success ratio, median and P95 response timings (not uptime or packet loss).
 - SQLite history (10,000 latest records), CSV export and deletion; Quick Settings launcher.
 - Android CI workflow and dependency-free recovery policy tests.
+
 
 ## Build
 
@@ -43,10 +66,20 @@ GitHub Actions runs these commands and uploads a debug APK on success. Debug bui
 3. Open Cellular and grant phone permission; available fields depend on Android, modem, carrier and SIM. Open Wi-Fi and grant precise location permission and enable device location services to scan. No GPS location is saved.
 4. Tools provides manual diagnostics. History shows recent samples and supports local CSV export or deletion. Stop monitoring from the app or notification.
 
-## Verification and limits
+
+## Docs
+
+[Privileged recovery](docs/PRIVILEGED-RECOVERY.md) · [Cellular history](docs/CELLULAR-HISTORY.md) · [Cellular security](docs/CELLULAR-SECURITY.md) · [Performance tests](docs/PERFORMANCE.md) · [Device tests](docs/DEVICE-TESTS.md) · [Roadmap](docs/ROADMAP.md) · [Architecture](ARCHITECTURE.md)
+
+## Tests and limits
 
 The CI includes 11 recovery policy assertions, six quality statistics assertions eight manual-recovery guard assertions 15 performance assertions and 24 signal policy assertions. Consult GitHub Actions for actual test/build status. Android compilation, lint, install, foreground service behavior and real modem readings have not been verified in the source-generation environment. No APK is bundled. See `docs/ROADMAP.md` for remaining work and `docs/DEVICE-TESTS.md` for acceptance tests.
 
-## Attribution
 
-Victorious. Independent implementation using Android public APIs; no SignalSense or Connection Stabilizer Booster source copied. No third-party app branding/assets. Choose and add a repository license before public distribution.
+## License and credits
+
+[Certain] No license file is in the repo yet. Choose and add one before any public release. VictorSignal is an independent implementation using public Android APIs. No SignalSense or Connection Stabilizer Booster source was copied, and no third-party branding or assets are used.
+
+## Part of the Victorious fleet
+
+Built by Victorious (Don Victor, Team Victorious). See the [fleet roster](https://github.com/Victorious93/victorious-fleet), live status in [fleet-manifest](https://github.com/Victorious93/fleet-manifest), and the [Victorious Framework site](https://victorious-framework.pages.dev).
