@@ -34,7 +34,7 @@ gradle --no-daemon :app:assembleDebug :app:lintDebug
 Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 The project intentionally does not include an unverified Gradle wrapper binary. Use installed Gradle 8.9 or generate the wrapper with `gradle wrapper --gradle-version 8.9`.
 
-GitHub Actions runs these commands and uploads a debug APK on success. No signing keys are included. For a stable release, configure a dedicated release keystore and verify signatures before distribution.
+GitHub Actions runs these commands and uploads a debug APK on success. Debug builds are signed with the project-owned debug key in `app/debug.keystore` so updates install in place; no release key is included. For a stable release, configure a dedicated release keystore and verify signatures before distribution.
 
 ## Usage
 
