@@ -26,6 +26,10 @@ VictorSignal watches your phone's network connection and helps you work out what
 - [Certain] CI is set up to run the Java policy tests, the Android debug build and lint, and to upload a debug APK. Check the Actions tab for the current result; this README does not claim one.
 - [Certain] Nothing has been tested on a real phone: installing, the foreground service, and real modem readings are all unverified. See [docs/DEVICE-TESTS.md](docs/DEVICE-TESTS.md) for the acceptance tests and [docs/ROADMAP.md](docs/ROADMAP.md) for what is left.
 
+## VictorSignal Shield
+
+Open Cellular → Shield to review 2G monitoring prerequisites, app and channel notification settings, and Android protection guidance. Refresh after changing service state. A running monitor does not verify a fresh reading or rule out an attack. See the [implementation plan and Fleet Guide entry](docs/SHIELD.md).
+
 ## Features (in the source)
 
 - Optional manual root/Shizuku Wi-Fi scan and root-only subsystem restart where the OS advertises the command. See [privileged recovery](docs/PRIVILEGED-RECOVERY.md) for guardrails and device-test limits.
