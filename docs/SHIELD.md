@@ -6,8 +6,11 @@ Open Cellular → Shield. Enable 2G checks if desired, grant phone access and st
 
 Android controls 2G protection and modem warnings. Review each SIM and the security settings on compatible devices. A coverage change can trigger an advisory. No alert does not establish safety.
 
+Use Audit cells and reported bands for a local snapshot. Baseband version may be missing. SIM radio readings are separate from the combined registered cell band list. Missing bands do not establish lack of support. No band settings are read back or changed.
+
 ## Acceptance checks before release
 
+- Compare Android 10 and 11+ with location denied and granted. Verify missing timestamps stay unknown, neighbors are excluded from the band list and dual-SIM bands are never assigned to a specific subscription.
 - On Android 8, confirm the Android 9 minimum for 2G checks. On a Wi-Fi tablet, verify telephony is unavailable.
 - Toggle checks off and on, deny phone permission, then grant it. Start and stop monitoring and refresh. Verify stopped and missing permissions are visible.
 - Before first start, review app notifications. On Android 13+ deny notifications. Grant again, block only Network alerts, then reopen it. Verify the displayed state on each return. Test missing OEM settings activities.

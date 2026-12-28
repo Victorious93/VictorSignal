@@ -40,7 +40,7 @@ public final class CellSecurityActivity extends Activity {
         button(l,"Review alert notifications",this::notificationSettings);
         button(l,"Grant phone state permission",()->requestPermissions(new String[]{Manifest.permission.READ_PHONE_STATE},81));
         button(l,"Grant precise location for cell audit",()->requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION},82));
-        button(l,"Audit current cellular environment",()->run(this::audit));
+        button(l,"Audit cells and reported bands",()->run(this::audit));
         label(l,"Protection settings",20);
         label(l,"Disable Allow 2G per SIM where supported. On compatible Android 16 devices, enable mobile network security notifications for unencrypted connections and identifier disclosures. Keep Android and modem firmware updated. These settings are managed by Android; this app cannot verify or force them.",14);
         button(l,"Open mobile network settings",()->openSettings(Settings.ACTION_WIRELESS_SETTINGS));
@@ -107,7 +107,12 @@ public final class CellSecurityActivity extends Activity {
         worker.execute(()->{String value;try{value=action.call();}catch(Exception e){value="Unavailable: "+e.getClass().getSimpleName();}final String text=value;runOnUiThread(()->{busy=false;if(!isDestroyed())result.setText(text);});});
     }
     private String audit(){
-        StringBuilder out=new StringBuilder("Passive cellular audit\n");
+        StringBuilder out=new StringBuilder("Read-only radio audit\n");
+        String firmware=null;
+        try { firmware=Build.getRadioVersion(); } catch(RuntimeException ignored) { }
+        out.append("Baseband · ").append(firmware==null||firmware.trim().isEmpty()?"Unknown":firmware);
+        out.append("\nBand control · Unverified. No modem changes available.\n");
+        if(Build.VERSION.SDK_INT<30) out.append("Band reporting requires Android 11 or later.\n");
         List<CellularSampler.Sample> samples=new CellularSampler(this).read();
         if(samples.isEmpty())out.append("No accessible per-SIM readings. Check permission, SIM and Android version.\n");
         for(CellularSampler.Sample s:samples){
@@ -121,14 +126,25 @@ public final class CellSecurityActivity extends Activity {
             TelephonyManager tm=getSystemService(TelephonyManager.class);
             List<CellInfo> cells=tm==null?null:tm.getAllCellInfo();
             if(cells==null||cells.isEmpty())return out+"\nCell inventory unavailable. Enable location if required; the modem may not expose neighbors.";
-            int registered=0,gsm=0,lte=0,nr=0,other=0;long oldest=0;long now=SystemClock.elapsedRealtime();
+            int registered=0,gsm=0,lte=0,nr=0,other=0;BandInventory inventory=new BandInventory();long now=SystemClock.elapsedRealtime();
             for(CellInfo c:cells){
                 if(c.isRegistered())registered++;
                 if(c instanceof CellInfoGsm)gsm++;else if(c instanceof CellInfoLte)lte++;else if(Build.VERSION.SDK_INT>=29&&c instanceof CellInfoNr)nr++;else other++;
                 long ts=Build.VERSION.SDK_INT>=30?c.getTimestampMillis():c.getTimeStamp()/1000000L;
-                if(ts>0&&ts<=now)oldest=Math.max(oldest,now-ts);
+                inventory.timestamp(ts,now);
+                if(Build.VERSION.SDK_INT>=30){
+                    try {
+                        if(c instanceof CellInfoLte)
+                            inventory.record(c.isRegistered(),false,((CellInfoLte)c).getCellIdentity().getBands());
+                        else if(c instanceof CellInfoNr)
+                            inventory.record(c.isRegistered(),true,((CellIdentityNr)((CellInfoNr)c).getCellIdentity()).getBands());
+                    } catch(RuntimeException ignored) { /* Keep other reported cells. */ }
+                }
             }
-            out.append("\nDevice-reported cells: ").append(cells.size()).append("\nRegistered: ").append(registered).append("\nGSM: ").append(gsm).append(" · LTE: ").append(lte).append(" · NR: ").append(nr).append(" · Other: ").append(other).append("\nOldest known reading: ").append(oldest/1000).append(" s (cached; age may be unavailable).\nNeighbor counts are incomplete and not evidence of a fake tower.");
+            if(Build.VERSION.SDK_INT>=30) out.append("\nRegistered cell bands (cached, across SIMs) · ")
+                .append(inventory.summary())
+                .append("\nThese are cell reports, not a list of supported or enabled bands.");
+            out.append("\nDevice-reported cells: ").append(cells.size()).append("\nRegistered: ").append(registered).append("\nGSM: ").append(gsm).append(" · LTE: ").append(lte).append(" · NR: ").append(nr).append(" · Other: ").append(other).append("\nOldest known reading: ").append(inventory.age()).append(" (cached).\nNeighbor counts are incomplete and not evidence of a fake tower.");
         }catch(RuntimeException e){out.append("\nCell inventory unavailable: ").append(e.getClass().getSimpleName());}
         return out.toString();
     }
