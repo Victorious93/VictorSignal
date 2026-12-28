@@ -13,6 +13,27 @@ Android controls 2G protection and modem warnings. Review each SIM and the secur
 - Before first start, review app notifications. On Android 13+ deny notifications. Grant again, block only Network alerts, then reopen it. Verify the displayed state on each return. Test missing OEM settings activities.
 - On Android 16 with and without vendor support, verify system protections remain unverified. Test no SIM, dual SIM, roaming, stale samples and screen-off monitoring.
 
+## Connection Guard priorities (planned)
+
+Connection Guard adds preventive controls to Shield. Keep passive alerts, diagnostics and privacy tools available without privileged access. The user should see why a change is proposed, which SIM it affects, what the modem accepted and how to undo it.
+
+| Profile | Intended behavior |
+| --- | --- |
+| Standard | Observe network changes with normal mobility and no modem writes. |
+| Enhanced | Guide users through native 2G protection and supported system warnings. Highlight unfamiliar observations. |
+| Restricted | Let the user select permitted generations and individual LTE or NR bands where verified. Show exclusions and warn about lost coverage before applying. |
+| Stationary | Offer tested channel or cell restrictions for a fixed location, with expiry and a way back to automatic selection. |
+| Travel | Retain security advisories while allowing normal handovers. Preview removal of stationary restrictions and verify restoration. |
+
+P0 delivery order
+
+- [ ] Detect capabilities per SIM and firmware. Distinguish what Android reports from what the modem can enforce. Show unknown or unsupported controls explicitly.
+- [ ] Verify restoration on a spare phone before enabling writes. Test service loss, app termination, reboot, missing privileges and SIM changes. Document independent recovery when automatic rollback fails.
+- [ ] Implement band selection and generation restrictions. Separate the requested selection, modem readback and current serving cell. Flag mismatches and stale data. Never infer enforcement from a matching serving band alone.
+- [ ] Add profiles and an optional change log with timestamps, duration, transitions, evidence and recovery outcomes. Keep security restrictions separate from performance presets. A benchmark must never silently relax restrictions.
+
+A band restriction can exclude a frequency from ordinary service. It cannot prevent interference, authenticate a transmitter on an allowed frequency or guarantee uninterrupted service. A familiar cell is historical context only. Never promise app approval before registration. Show loss of ordinary service as a possible outcome.
+
 ## Planned work in one APK
 
 1. **Monitor and Shield** — retain existing per-SIM downgrade rules. Add last reading age, missing data, 3G transitions and reasoned advisories for combined registration, carrier, tracking area, signal, reselection and neighbor changes where available. Test ordinary roaming and outages as negative cases. Distinguish system events from app inferences. Never label a tower malicious from a heuristic.
