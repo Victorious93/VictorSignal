@@ -24,3 +24,8 @@ Inspect current repository manifests, API contracts and signing identities befor
 - ShizukuV: negotiate actual permissions and API versions; capability probes with safe failure handling.
 - Victorious Browser/Academy: expose user-invoked troubleshooting and tutorials only.
 - Victorious F-Droid: publish only after signing and CI/physical device verification; update catalog and index, verify installation and upgrade from prior versions.
+
+
+## Shield and band management
+
+Follow [the staged plan](SHIELD.md) for Monitor, Shield, Control and Lab within one APK. The first change exposes local alert readiness. Explicitly verify modem support and recovery on hardware before enabling individual LTE or NR band changes. VictorLaunch remains optional.
