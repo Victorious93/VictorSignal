@@ -45,6 +45,9 @@ public final class CellSecurityActivity extends Activity {
         label(l,"Disable Allow 2G per SIM where supported. On compatible Android 16 devices, enable mobile network security notifications for unencrypted connections and identifier disclosures. Keep Android and modem firmware updated. These settings are managed by Android; this app cannot verify or force them.",14);
         button(l,"Open mobile network settings",()->openSettings(Settings.ACTION_WIRELESS_SETTINGS));
         button(l,"Open security settings",()->openSettings(Settings.ACTION_SECURITY_SETTINGS));
+        label(l,"Connection Guard · Compatibility",20);
+        label(l,"Review chipset hints and existing Shizuku access without requesting permissions. No radio settings are changed.",14);
+        button(l,"Check chipset and Shizuku",()->run(this::radioProfile));
         label(l,"Rooted-device diagnostics",20);
         label(l,"Optional read-only compatibility check. It checks root identity and whether /dev/diag is visible/readable; it does not open the diagnostic device or capture signaling. A positive result does not establish modem compatibility.",14);
         button(l,"Check root diagnostic capability",()->new AlertDialog.Builder(this).setTitle("Request root access?").setMessage("Only fixed read-only capability checks will be executed. No modem changes or captures.").setNegativeButton("Cancel",null).setPositiveButton("Check",(d,w)->run(WifiCommands::cellDiagnosticCapability)).show());
@@ -106,6 +109,31 @@ public final class CellSecurityActivity extends Activity {
         if(busy)return;busy=true;result.setText("Checking…");
         worker.execute(()->{String value;try{value=action.call();}catch(Exception e){value="Unavailable: "+e.getClass().getSimpleName();}final String text=value;runOnUiThread(()->{busy=false;if(!isDestroyed())result.setText(text);});});
     }
+    private String radioProfile(){
+        String vendor=null, model=null;
+        if(Build.VERSION.SDK_INT>=31){
+            vendor=Build.SOC_MANUFACTURER;
+            model=Build.SOC_MODEL;
+        }
+        String bridge;
+        try {
+            if(!rikka.shizuku.Shizuku.pingBinder()) bridge="Service unavailable";
+            else if(rikka.shizuku.Shizuku.checkSelfPermission()!=PackageManager.PERMISSION_GRANTED)
+                bridge="Service reachable, permission not granted";
+            else bridge="Permission granted · "+RadioProfile.identity(rikka.shizuku.Shizuku.getUid());
+        } catch(RuntimeException | LinkageError e){
+            bridge="Access unknown";
+        }
+        return "Connection Guard · Read-only snapshot"
+            +"\nChipset family · "+RadioProfile.family(vendor,Build.HARDWARE)
+            +"\nSoC vendor · "+RadioProfile.clean(vendor)
+            +"\nSoC model · "+RadioProfile.clean(model)
+            +"\nHardware · "+RadioProfile.clean(Build.HARDWARE)
+            +"\nShizuku · "+bridge
+            +"\nDirect root access · Separate check required"
+            +"\nModem identity and band control remain unverified. No settings changed.";
+    }
+
     private String audit(){
         StringBuilder out=new StringBuilder("Read-only radio audit\n");
         String firmware=null;
