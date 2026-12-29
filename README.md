@@ -28,7 +28,7 @@ VictorSignal watches your phone's network connection and helps you work out what
 
 ## VictorSignal Shield
 
-Open Cellular → Shield to review 2G monitoring prerequisites, app and channel notification settings, and Android protection guidance. Refresh after changing service state. Use Audit cells and reported bands to see the available baseband version and cached registered LTE/NR cell bands across SIMs on Android 11+ with precise location access. Check chipset and Shizuku shows Android chipset hints and existing service access without requesting privileges. Direct root diagnostics remain separate. Band control remains unverified. A running monitor does not verify a fresh reading or rule out an attack. See the [implementation plan and Fleet Guide entry](docs/SHIELD.md).
+Open Cellular → Shield to review 2G monitoring prerequisites, app and channel notification settings, and Android protection guidance. Refresh after changing service state. Use Audit cells and reported bands to see the available baseband version and cached registered LTE/NR cell bands across SIMs on Android 11+ with precise location access. Check chipset and Shizuku shows Android chipset hints and existing service access without requesting privileges. Check per-SIM radio policies shows the reported data network type and, on Android 13+ with carrier or privileged access, separate LTE and NR entries for modem support, user policy and carrier policy. Direct root diagnostics remain separate. Band control remains unverified. A running monitor does not verify a fresh reading or rule out an attack. See the [implementation plan and Fleet Guide entry](docs/SHIELD.md).
 
 ## Features (in the source)
 

@@ -10,10 +10,13 @@ Use Audit cells and reported bands for a local snapshot. Baseband version may be
 
 Open Connection Guard → Check chipset and Shizuku for an on-demand snapshot. Android 12+ can provide the SoC vendor and model. Older or incomplete builds may show a hardware hint. A root-backed Shizuku service does not establish direct root access. Neither chipset nor privilege identifies a verified modem control interface.
 
+Choose Check per-SIM radio policies to inspect each visible active SIM. Phone state permission is required. Most installs will show a data radio and a restricted policy message. A Shizuku grant alone does not grant the app carrier privileges. On eligible Android 13+ builds, listed or absent refers only to the LTE or NR flag in that row. A zero mask stays unknown. The results are transient and cannot be used to restore modem settings.
+
 ## Acceptance checks before release
 
 - Compare Android 10 and 11+ with location denied and granted. Verify missing timestamps stay unknown, neighbors are excluded from the band list and dual-SIM bands are never assigned to a specific subscription.
 - Run the compatibility check without phone or location access. Repeat with Shizuku stopped, denied, running as shell and running as root. Confirm no permission prompt, radio operation or direct root invocation. Repeat after switching service modes.
+- Check no SIM, denied permission, dual SIM with different privileges and SIM removal during a read. Verify a failed row does not hide the other SIM. On Android 12 and earlier verify the version guidance. Confirm no location, root or write prompt.
 - On Android 8, confirm the Android 9 minimum for 2G checks. On a Wi-Fi tablet, verify telephony is unavailable.
 - Toggle checks off and on, deny phone permission, then grant it. Start and stop monitoring and refresh. Verify stopped and missing permissions are visible.
 - Before first start, review app notifications. On Android 13+ deny notifications. Grant again, block only Network alerts, then reopen it. Verify the displayed state on each return. Test missing OEM settings activities.
