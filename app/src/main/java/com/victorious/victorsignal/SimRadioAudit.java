@@ -43,26 +43,31 @@ final class SimRadioAudit {
                 } catch (RuntimeException ignored) {
                     out.append("Unavailable");
                 }
-                if (Build.VERSION.SDK_INT < 33) {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    appendPolicies(context, sim, out);
+                } else {
                     out.append("\nPolicy reads require Android 13 or later.");
-                    continue;
                 }
-                if (!sim.hasCarrierPrivileges() &&
-                        context.checkSelfPermission("android.permission.READ_PRIVILEGED_PHONE_STATE")
-                                != PackageManager.PERMISSION_GRANTED) {
-                    out.append("\nPolicy hidden · requires carrier or privileged phone access.");
-                    continue;
-                }
-                out.append("\nModem support · ").append(types(sim::getSupportedRadioAccessFamily));
-                out.append("\nUser policy · ").append(types(() -> allowed(context, sim,
-                        TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_USER)));
-                out.append("\nCarrier policy · ").append(types(() -> allowed(context, sim,
-                        TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_CARRIER)));
             } catch (RuntimeException unavailable) {
                 out.append("\nPolicy unavailable");
             }
         }
         return out.append("\n\nEach row describes one source. Individual bands and the combined policy remain unverified.").toString();
+    }
+
+    @android.annotation.TargetApi(33)
+    private static void appendPolicies(Context context, TelephonyManager sim, StringBuilder out) {
+        if (!sim.hasCarrierPrivileges() &&
+                context.checkSelfPermission("android.permission.READ_PRIVILEGED_PHONE_STATE")
+                        != PackageManager.PERMISSION_GRANTED) {
+            out.append("\nPolicy hidden · requires carrier or privileged phone access.");
+            return;
+        }
+        out.append("\nModem support · ").append(types(sim::getSupportedRadioAccessFamily));
+        out.append("\nUser policy · ").append(types(() -> allowed(context, sim,
+                TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_USER)));
+        out.append("\nCarrier policy · ").append(types(() -> allowed(context, sim,
+                TelephonyManager.ALLOWED_NETWORK_TYPES_REASON_CARRIER)));
     }
 
     // Lint cannot infer the alternative carrier grant across the supplier boundary.
