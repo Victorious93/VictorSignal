@@ -48,6 +48,7 @@ public final class CellSecurityActivity extends Activity {
         label(l,"Connection Guard · Compatibility",20);
         label(l,"Review chipset hints and existing Shizuku access without requesting permissions. No radio settings are changed.",14);
         button(l,"Check chipset and Shizuku",()->run(this::radioProfile));
+        button(l,"Check per-SIM radio policies",()->run(()->SimRadioAudit.inspect(this)));
         label(l,"Rooted-device diagnostics",20);
         label(l,"Optional read-only compatibility check. It checks root identity and whether /dev/diag is visible/readable; it does not open the diagnostic device or capture signaling. A positive result does not establish modem compatibility.",14);
         button(l,"Check root diagnostic capability",()->new AlertDialog.Builder(this).setTitle("Request root access?").setMessage("Only fixed read-only capability checks will be executed. No modem changes or captures.").setNegativeButton("Cancel",null).setPositiveButton("Check",(d,w)->run(WifiCommands::cellDiagnosticCapability)).show());
